@@ -29,7 +29,8 @@ description: >-
 2. **Phase 1** — ECR, GitHub Actions OIDC role, ACM, Route 53 zone, OpenAI secret resource, knowledge bucket.
 3. **Phase 2** — ECS Express services with `lifecycle.ignore_changes` on `primary_container` so Actions keep rolling images.
 4. **Phase 3** — Route 53 aliases; Angular S3 + CloudFront + OAC + SPA function + us-east-1 ACM.
-5. **Later** — OIDC inline policy in Terraform; optional ALB custom-domain overlays.
+5. **Phase 4** — GitHub Actions OIDC inline policies (ECR/Express + Angular). Keep `ignore_changes` on trust policies until subjects are normalized.
+6. **Later** — optional ALB custom-domain overlays; normalize OIDC trust subjects.
 
 Account `513594860898`, region `us-east-2`.
 

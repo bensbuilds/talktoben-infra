@@ -6,8 +6,13 @@ output "ecr_repository_urls" {
 }
 
 output "github_actions_role_arn" {
-  description = "OIDC role ARN assumed by GitHub Actions deploy workflows."
+  description = "OIDC role ARN assumed by UI/API/knowledge GitHub Actions deploy workflows."
   value       = aws_iam_role.github_actions_ecr.arn
+}
+
+output "github_actions_angular_role_arn" {
+  description = "OIDC role ARN assumed by talktoben-ui-angular deploy workflows."
+  value       = aws_iam_role.github_actions_angular.arn
 }
 
 output "knowledge_bucket" {

@@ -27,7 +27,8 @@ Account `513594860898`, region `us-east-2`.
 2. **Phase 1** — ECR, GitHub Actions OIDC role, ACM, Route 53 zone, OpenAI secret *resource* (not values), knowledge bucket.
 3. **Phase 2** — import ECS Express services with `lifecycle.ignore_changes` so Actions can keep rolling images.
 4. **Phase 3** — Route 53 aliases (Express ALB + Angular CloudFront) and Angular S3/CloudFront/OAC/SPA function.
-5. **Later** — OIDC inline policy in Terraform; optional ALB custom-domain overlays.
+5. **Phase 4** — GitHub Actions OIDC inline policies (ECR/Express role + Angular deploy role). Trust policies stay `ignore_changes`.
+6. **Later** — optional ALB custom-domain overlays; tighten/normalize OIDC trust subjects.
 
 ## Prerequisites
 
@@ -40,7 +41,8 @@ Account `513594860898`, region `us-east-2`.
 - **Phase 0** applied — state in `talktoben-terraform-state-513594860898-us-east-2` / `prod/terraform.tfstate`, locks via `talktoben-terraform-locks`.
 - **Phase 1** applied — ECR, ACM, Route 53 zone, knowledge bucket, OpenAI secret metadata, and the GitHub OIDC deploy role are in state.
 - **Phase 2** applied — `talktoben-web`, `talktoben-api`, and `talktoben-api-python` Express services are in state with `lifecycle.ignore_changes` so GitHub Actions still owns image/env rollouts.
-- **Phase 3** applied — Route 53 A/AAAA aliases, Angular bucket/CloudFront/OAC/SPA function, and us-east-1 Angular ACM are in state. `terraform plan` is clean.
+- **Phase 3** applied — Route 53 A/AAAA aliases, Angular bucket/CloudFront/OAC/SPA function, and us-east-1 Angular ACM are in state.
+- **Phase 4** applied — `talktoben-gha-ecr` and Angular website deploy inline policies are in state; role trust policies remain ignored. `terraform plan` is clean.
 
 ## Bootstrap (already done for prod)
 
