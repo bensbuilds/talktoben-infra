@@ -1,0 +1,14 @@
+---
+description: TalkToBen Terraform / AWS infra conventions
+globs:
+alwaysApply: true
+---
+
+# talktoben-infra
+
+- This repo owns long-lived AWS resources. App image rollouts stay in each service repo’s GitHub Actions.
+- Never commit secret values, knowledge Markdown, or `.tfstate`.
+- Prefer import + clean `plan` before `apply` on existing prod resources.
+- Do not `terraform destroy` ECS Express services — deletion drains and removes Express-managed edge infra.
+- Pin `hashicorp/aws` to `>= 6.23.0` when touching Express (`aws_ecs_express_gateway_service`).
+- Keep visitor-facing “Under the Hood” / deploy docs updated when ownership of a resource moves into this repo (see portfolio-docs skill).

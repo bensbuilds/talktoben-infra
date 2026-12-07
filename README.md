@@ -1,0 +1,74 @@
+# talktoben-infra
+
+Terraform for TalkToBen AWS infrastructure.
+
+App image rollouts stay in each service repo’s GitHub Actions workflow (`update-express-gateway-service` / S3 sync). This repo owns **long-lived** resources: state backend, ECR, deploy IAM, DNS/TLS, Secrets Manager metadata, and (later) ECS Express service definitions.
+
+| Piece | Public URL / note |
+| --- | --- |
+| Next.js UI | [`talktoben.ai`](https://github.com/bensbuilds/talktoben.ai) → ECS Express |
+| Angular UI | [`talktoben-ui-angular`](https://github.com/bensbuilds/talktoben-ui-angular) → S3/CloudFront |
+| Go API | [`talktoben-api-go`](https://github.com/bensbuilds/talktoben-api-go) |
+| Python API | [`talktoben-api-python`](https://github.com/bensbuilds/talktoben-api-python) |
+| Knowledge | private `talktoben-knowledge` → S3 |
+
+Account `513594860898`, region `us-east-2`.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| [`bootstrap/`](bootstrap/) | Phase 0: S3 + DynamoDB remote state (apply once, local state) |
+| [`live/prod/`](live/prod/) | Phase 1+: production imports and managed resources |
+
+## Phases
+
+1. **Phase 0** — remote state bucket + lock table (`bootstrap/`).
+2. **Phase 1** — ECR, GitHub Actions OIDC role, ACM, Route 53 zone, OpenAI secret *resource* (not values), knowledge bucket.
+3. **Phase 2** — import ECS Express services with `lifecycle.ignore_changes` so Actions can keep rolling images.
+4. **Later** — Angular static hosting; optional ALB custom-domain overlays.
+
+## Prerequisites
+
+- [Terraform](https://developer.hashicorp.com/terraform/install) ≥ 1.5 (CI uses ~> 1.17)
+- AWS credentials for account `513594860898` (`aws login` or equivalent)
+- Do **not** `terraform destroy` Express services in production — Express deletion drains and removes edge infrastructure
+
+## Bootstrap (once)
+
+```powershell
+Set-Location bootstrap
+terraform init
+terraform apply
+```
+
+Note the `state_bucket` and `lock_table` outputs, then enable the S3 backend in `live/prod/backend.tf` (uncomment) and migrate:
+
+```powershell
+Set-Location ..\live\prod
+terraform init -migrate-state
+```
+
+## Phase 1 (import existing)
+
+`live/prod/imports.tf` lists import blocks for resources that already exist. After AWS auth:
+
+```powershell
+Set-Location live\prod
+terraform init
+terraform plan
+```
+
+Expect a clean plan (or only tag/docs drift) before any apply. Image digests and per-deploy env stay owned by app workflows — not by this root until Phase 2 with explicit `ignore_changes`.
+
+## Ownership split
+
+| Owner | Responsibilities |
+| --- | --- |
+| **This repo** | ECR repos, OIDC deploy role, DNS/ACM, secret ARNs, bucket existence/policy shape, Express *service* identity (Phase 2+) |
+| **App deploy workflows** | Build/push image, `update-express-gateway-service` / S3 sync, `CONTENT_REVISION` |
+| **ECS Express** | Shared ALB, target groups, Express-managed security groups and scaling |
+
+## CI
+
+PRs run `terraform fmt -check`, `validate`, and `plan` against `live/prod` (no apply). Apply is manual or a later approved workflow.
