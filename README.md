@@ -58,7 +58,7 @@ terraform init
 terraform plan
 ```
 
-Image digests and per-deploy env stay owned by app workflows until Phase 2 with explicit `ignore_changes`.
+Image digests and per-deploy env stay owned by app workflows (`lifecycle.ignore_changes` on `primary_container`).
 
 ## Ownership split
 
