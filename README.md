@@ -37,8 +37,8 @@ Account `513594860898`, region `us-east-2`.
 ## Status
 
 - **Phase 0** applied — state in `talktoben-terraform-state-513594860898-us-east-2` / `prod/terraform.tfstate`, locks via `talktoben-terraform-locks`.
-- **Phase 1** applied — ECR, ACM, Route 53 zone, knowledge bucket, OpenAI secret metadata, and the GitHub OIDC deploy role are in state. `terraform plan` is clean.
-- **Phase 2** (Express services) not started.
+- **Phase 1** applied — ECR, ACM, Route 53 zone, knowledge bucket, OpenAI secret metadata, and the GitHub OIDC deploy role are in state.
+- **Phase 2** applied — `talktoben-web`, `talktoben-api`, and `talktoben-api-python` Express services are in state with `lifecycle.ignore_changes` so GitHub Actions still owns image/env rollouts. `terraform plan` is clean.
 
 ## Bootstrap (already done for prod)
 
@@ -58,7 +58,7 @@ terraform init
 terraform plan
 ```
 
-Image digests and per-deploy env stay owned by app workflows until Phase 2 with explicit `ignore_changes`.
+Image digests and per-deploy env stay owned by app workflows (`lifecycle.ignore_changes` on `primary_container`).
 
 ## Ownership split
 

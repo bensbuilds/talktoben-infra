@@ -9,3 +9,10 @@ provider "aws" {
     }
   }
 }
+
+# Express imports: avoid tag-only UpdateExpressGatewayService canaries from
+# provider default_tags. Tag Express services explicitly later if desired.
+provider "aws" {
+  alias  = "express"
+  region = var.aws_region
+}

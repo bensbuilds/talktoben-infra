@@ -29,3 +29,12 @@ output "openai_secret_arn" {
   description = "Secrets Manager ARN for OpenAI credentials (value not exported)."
   value       = aws_secretsmanager_secret.openai.arn
 }
+
+output "express_service_arns" {
+  description = "ECS Express service ARNs managed in this root."
+  value = {
+    web        = aws_ecs_express_gateway_service.web.service_arn
+    api        = aws_ecs_express_gateway_service.api.service_arn
+    api_python = aws_ecs_express_gateway_service.api_python.service_arn
+  }
+}
