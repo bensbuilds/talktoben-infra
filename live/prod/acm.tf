@@ -6,13 +6,15 @@ resource "aws_acm_certificate" "talktoben" {
   domain_name = "talktoben.ai"
 
   subject_alternative_names = [
-    "www.talktoben.ai",
     "api.talktoben.ai",
-    "python.talktoben.ai",
-    "api.python.talktoben.ai",
+    "www.talktoben.ai",
   ]
 
   validation_method = "DNS"
+
+  tags = {
+    project = "talktoben"
+  }
 
   lifecycle {
     prevent_destroy = true

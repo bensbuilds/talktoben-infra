@@ -3,7 +3,8 @@
 # Managing only the zone first avoids fighting Express-owned listener rules.
 
 resource "aws_route53_zone" "talktoben" {
-  name = "talktoben.ai"
+  name    = "talktoben.ai"
+  comment = "TalkToBen public site + API"
 
   lifecycle {
     prevent_destroy = true

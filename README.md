@@ -34,7 +34,13 @@ Account `513594860898`, region `us-east-2`.
 - AWS credentials for account `513594860898` (`aws login` or equivalent)
 - Do **not** `terraform destroy` Express services in production — Express deletion drains and removes edge infrastructure
 
-## Bootstrap (once)
+## Status
+
+- **Phase 0** applied — state in `talktoben-terraform-state-513594860898-us-east-2` / `prod/terraform.tfstate`, locks via `talktoben-terraform-locks`.
+- **Phase 1** applied — ECR, ACM, Route 53 zone, knowledge bucket, OpenAI secret metadata, and the GitHub OIDC deploy role are in state. `terraform plan` is clean.
+- **Phase 2** (Express services) not started.
+
+## Bootstrap (already done for prod)
 
 ```powershell
 Set-Location bootstrap
@@ -42,16 +48,9 @@ terraform init
 terraform apply
 ```
 
-Note the `state_bucket` and `lock_table` outputs, then enable the S3 backend in `live/prod/backend.tf` (uncomment) and migrate:
+`live/prod/backend.tf` already points at the S3 backend.
 
-```powershell
-Set-Location ..\live\prod
-terraform init -migrate-state
-```
-
-## Phase 1 (import existing)
-
-`live/prod/imports.tf` lists import blocks for resources that already exist. After AWS auth:
+## Day-to-day (`live/prod`)
 
 ```powershell
 Set-Location live\prod
@@ -59,7 +58,7 @@ terraform init
 terraform plan
 ```
 
-Expect a clean plan (or only tag/docs drift) before any apply. Image digests and per-deploy env stay owned by app workflows — not by this root until Phase 2 with explicit `ignore_changes`.
+Image digests and per-deploy env stay owned by app workflows until Phase 2 with explicit `ignore_changes`.
 
 ## Ownership split
 

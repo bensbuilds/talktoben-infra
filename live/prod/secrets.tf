@@ -3,7 +3,7 @@
 
 resource "aws_secretsmanager_secret" "openai" {
   name        = local.openai_secret_name
-  description = "OpenAI API credentials for TalkToBen chat APIs"
+  description = "TalkToBen OpenAI credentials for the API container"
 
   lifecycle {
     prevent_destroy = true
