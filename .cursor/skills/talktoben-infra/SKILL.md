@@ -1,0 +1,92 @@
+---
+name: talktoben-infra
+description: >-
+  Standards and workflows for TalkToBen Terraform (talktoben-infra). Use when
+  editing live/prod or bootstrap Terraform, ECR, GitHub OIDC IAM, Route 53/ACM,
+  Secrets Manager metadata, the knowledge bucket, ECS Express services, CI for
+  terraform fmt/validate/plan, or the infra README.
+---
+
+# TalkToBen infra skill
+
+## Hard rules
+
+1. **Long-lived only** — this repo owns state backend, ECR, deploy IAM, DNS/TLS, secret *resources* (not values), knowledge bucket shape, and Express *service identity*. App image digests and per-deploy env stay in each service repo’s GitHub Actions.
+2. **Never commit** secret values, knowledge Markdown, or `.tfstate` / plan binaries.
+3. **Existing prod** — prefer `terraform import` + a clean `plan` before `apply`.
+4. **No Express destroy** — do not `terraform destroy` ECS Express services. Deletion drains and removes Express-managed edge infra. Keep `lifecycle.prevent_destroy = true` on those resources.
+5. **Provider pin** — `hashicorp/aws` must stay `>= 6.23.0, < 7.0.0` when touching `aws_ecs_express_gateway_service`.
+6. **Docs** — when ownership of a resource moves into this repo (or hosts/deploy facts change), update visitor/operator docs in the same effort. Follow the `portfolio-docs` skill.
+
+## Layout and phases
+
+| Path | Purpose |
+| --- | --- |
+| `bootstrap/` | Phase 0: S3 + DynamoDB remote state (apply once, local state) |
+| `live/prod/` | Phase 1+: production resources and imports |
+
+1. **Phase 0** — remote state (`bootstrap/`).
+2. **Phase 1** — ECR, GitHub Actions OIDC role, ACM, Route 53 zone, OpenAI secret resource, knowledge bucket.
+3. **Phase 2** — ECS Express services with `lifecycle.ignore_changes` on `primary_container` so Actions keep rolling images.
+4. **Later** — Angular static hosting; optional ALB custom-domain overlays.
+
+Account `513594860898`, region `us-east-2`.
+
+## Ownership split
+
+| Owner | Responsibilities |
+| --- | --- |
+| **This repo** | ECR repos, OIDC deploy role, DNS/ACM, secret ARNs, bucket existence/policy shape, Express service identity (roles, CPU/memory, health path, network, scaling baselines) |
+| **App deploy workflows** | Build/push image, `update-express-gateway-service` / S3 sync, `CONTENT_REVISION` |
+| **ECS Express** | Shared ALB, target groups, Express-managed security groups and scaling |
+
+Changing `infrastructure_role_arn` or `service_name` on an Express service forces replacement — never against production without a cutover plan.
+
+## Local checks
+
+From each touched root (`bootstrap` and/or `live/prod`):
+
+```powershell
+terraform fmt -check -recursive
+terraform init -backend=false   # CI; use full init with backend for plan
+terraform validate
+```
+
+For real plans (needs AWS creds; use `signing-in-to-aws` if missing):
+
+```powershell
+Set-Location live\prod
+terraform init
+terraform plan
+```
+
+Review the plan for unexpected destroys before any `apply`. Apply is manual (or a later approved workflow) — CI does not apply.
+
+## CI
+
+`.github/workflows/terraform.yml` runs `fmt -check` and `validate` on `bootstrap` and `live/prod` (Terraform 1.17.x). The AWS `plan` job is commented until a plan-only OIDC role is wired. Do not claim CI runs `plan` until that job is enabled.
+
+## Which AWS skill to load
+
+| Touching | Also load |
+| --- | --- |
+| ECR / ECS Express | `aws-containers` |
+| GitHub OIDC role, task/infra roles, policies | `aws-iam` |
+| Route 53, ACM, later CloudFront | `aws-networking` |
+| Knowledge or state buckets | `aws-storage` |
+| Auth failures on plan/apply | `signing-in-to-aws` |
+
+Do not use `aws-cdk` or `aws-cloudformation` as the primary guide here — this stack is Terraform.
+
+## PRs and docs
+
+- Use `.github/pull_request_template.md`. Tick a test box only after running that check.
+- In Notes: say when merge implies a manual `apply`, import order, or Express cutover risk.
+- Cross-repo map and PR conventions: `talktoben` skill.
+- Operator facts for this repo live in `README.md`. When infra ownership changes what Under the Hood or app deploy docs say, update those owning files per `portfolio-docs`.
+
+## Related
+
+- Rule: `.cursor/rules/talktoben-infra.mdc`
+- Cross-repo: `talktoben`, `portfolio-docs`
+- Apps: `talktoben.ai`, `talktoben-ui-angular`, `talktoben-api-go`, `talktoben-api-python`, private `talktoben-knowledge`

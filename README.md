@@ -70,4 +70,4 @@ Image digests and per-deploy env stay owned by app workflows until Phase 2 with 
 
 ## CI
 
-PRs run `terraform fmt -check`, `validate`, and `plan` against `live/prod` (no apply). Apply is manual or a later approved workflow.
+PRs run `terraform fmt -check` and `validate` on `bootstrap` and `live/prod` (no apply). An AWS `plan` job is prepared in the workflow but not enabled yet. Apply is manual or a later approved workflow.
