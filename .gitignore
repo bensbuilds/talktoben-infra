@@ -30,6 +30,9 @@ terraform.rc
 # Generated plan artifacts
 *.tfplan
 tfplan
+.tmp*
+.tmp-*.json
+.tmp-*.txt
 
 # Editor / OS
 .DS_Store
