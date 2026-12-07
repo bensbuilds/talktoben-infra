@@ -2,7 +2,7 @@
 
 Terraform for TalkToBen AWS infrastructure.
 
-App image rollouts stay in each service repo’s GitHub Actions workflow (`update-express-gateway-service` / S3 sync). This repo owns **long-lived** resources: state backend, ECR, deploy IAM, DNS/TLS, Secrets Manager metadata, and (later) ECS Express service definitions.
+App image rollouts stay in each service repo’s GitHub Actions workflow (`update-express-gateway-service` / S3 sync). This repo owns **long-lived** resources: state backend, ECR, deploy IAM, DNS/TLS, Secrets Manager metadata, ECS Express service identity, and Angular static hosting (S3/CloudFront).
 
 | Piece | Public URL / note |
 | --- | --- |
@@ -26,7 +26,8 @@ Account `513594860898`, region `us-east-2`.
 1. **Phase 0** — remote state bucket + lock table (`bootstrap/`).
 2. **Phase 1** — ECR, GitHub Actions OIDC role, ACM, Route 53 zone, OpenAI secret *resource* (not values), knowledge bucket.
 3. **Phase 2** — import ECS Express services with `lifecycle.ignore_changes` so Actions can keep rolling images.
-4. **Later** — Angular static hosting; optional ALB custom-domain overlays.
+4. **Phase 3** — Route 53 aliases (Express ALB + Angular CloudFront) and Angular S3/CloudFront/OAC/SPA function.
+5. **Later** — OIDC inline policy in Terraform; optional ALB custom-domain overlays.
 
 ## Prerequisites
 
@@ -38,7 +39,8 @@ Account `513594860898`, region `us-east-2`.
 
 - **Phase 0** applied — state in `talktoben-terraform-state-513594860898-us-east-2` / `prod/terraform.tfstate`, locks via `talktoben-terraform-locks`.
 - **Phase 1** applied — ECR, ACM, Route 53 zone, knowledge bucket, OpenAI secret metadata, and the GitHub OIDC deploy role are in state.
-- **Phase 2** applied — `talktoben-web`, `talktoben-api`, and `talktoben-api-python` Express services are in state with `lifecycle.ignore_changes` so GitHub Actions still owns image/env rollouts. `terraform plan` is clean.
+- **Phase 2** applied — `talktoben-web`, `talktoben-api`, and `talktoben-api-python` Express services are in state with `lifecycle.ignore_changes` so GitHub Actions still owns image/env rollouts.
+- **Phase 3** applied — Route 53 A/AAAA aliases, Angular bucket/CloudFront/OAC/SPA function, and us-east-1 Angular ACM are in state. `terraform plan` is clean.
 
 ## Bootstrap (already done for prod)
 
@@ -64,8 +66,8 @@ Image digests and per-deploy env stay owned by app workflows (`lifecycle.ignore_
 
 | Owner | Responsibilities |
 | --- | --- |
-| **This repo** | ECR repos, OIDC deploy role, DNS/ACM, secret ARNs, bucket existence/policy shape, Express *service* identity (Phase 2+) |
-| **App deploy workflows** | Build/push image, `update-express-gateway-service` / S3 sync, `CONTENT_REVISION` |
+| **This repo** | ECR repos, OIDC deploy role, DNS/ACM, secret ARNs, knowledge + Angular bucket shape, Express *service* identity, CloudFront distribution identity |
+| **App deploy workflows** | Build/push image, `update-express-gateway-service` / Angular S3 sync + invalidation, `CONTENT_REVISION` |
 | **ECS Express** | Shared ALB, target groups, Express-managed security groups and scaling |
 
 ## CI
