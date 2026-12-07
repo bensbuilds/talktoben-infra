@@ -20,6 +20,16 @@ output "route53_zone_id" {
   value       = aws_route53_zone.talktoben.zone_id
 }
 
+output "angular_bucket" {
+  description = "S3 bucket for the Angular static site."
+  value       = aws_s3_bucket.angular.bucket
+}
+
+output "angular_cloudfront_distribution_id" {
+  description = "CloudFront distribution ID for angular.talktoben.ai."
+  value       = aws_cloudfront_distribution.angular.id
+}
+
 output "acm_certificate_arn" {
   description = "ACM certificate ARN for Express custom domains."
   value       = aws_acm_certificate.talktoben.arn
