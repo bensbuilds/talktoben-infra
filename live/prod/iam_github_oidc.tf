@@ -1,19 +1,45 @@
 # GitHub Actions OIDC roles used by app deploy workflows.
-# Trust subjects use plain repo:org/name forms (no GitHub node-id duplicates).
-# Angular stays main-only; ECR/Express repos use repo:org/name:*.
+#
+# This GitHub org's Actions tokens present node-id `sub` claims
+# (`repo:org@ownerId/name@repoId:...`) in addition to — or instead of — the
+# human-readable `repo:org/name:...` form. Trust both so assumes keep working.
+# Angular stays main-only.
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
 locals {
-  github_ecr_repo_subs = [
-    for repo in var.github_ecr_deploy_repos :
-    "repo:${var.github_org}/${repo}:*"
-  ]
+  github_owner_id = "340799675"
+
+  # repo name => GitHub repository numeric id (for node-id OIDC subjects)
+  github_ecr_deploy_repo_ids = {
+    "talktoben.ai"         = "1475042147"
+    "talktoben-api-go"     = "1475042239"
+    "talktoben-api-python" = "1475058693"
+    "talktoben-knowledge"  = "1474995948"
+    "talktoben-infra"      = "1487430605"
+  }
+
+  github_angular_repo_id = "1484894665"
+
+  github_ecr_repo_subs = concat(
+    [
+      for repo in var.github_ecr_deploy_repos :
+      "repo:${var.github_org}/${repo}:*"
+    ],
+    [
+      for repo in var.github_ecr_deploy_repos :
+      "repo:${var.github_org}@${local.github_owner_id}/${repo}@${local.github_ecr_deploy_repo_ids[repo]}:*"
+    ],
+  )
 
   github_actions_angular_role_name = "GitHubActions-TalkToBenAngular-Deploy"
-  github_angular_main_sub          = "repo:${var.github_org}/${var.github_angular_deploy_repo}:ref:refs/heads/main"
+
+  github_angular_main_subs = [
+    "repo:${var.github_org}/${var.github_angular_deploy_repo}:ref:refs/heads/main",
+    "repo:${var.github_org}@${local.github_owner_id}/${var.github_angular_deploy_repo}@${local.github_angular_repo_id}:ref:refs/heads/main",
+  ]
 }
 
 resource "aws_iam_role" "github_actions_ecr" {
@@ -131,7 +157,7 @@ resource "aws_iam_role" "github_actions_angular" {
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-            "token.actions.githubusercontent.com:sub" = local.github_angular_main_sub
+            "token.actions.githubusercontent.com:sub" = local.github_angular_main_subs
           }
         }
       }
