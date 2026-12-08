@@ -28,8 +28,8 @@ Account `513594860898`, region `us-east-2`.
 3. **Phase 2** — import ECS Express services with `lifecycle.ignore_changes` so Actions can keep rolling images.
 4. **Phase 3** — Route 53 aliases (Express ALB + Angular CloudFront) and Angular S3/CloudFront/OAC/SPA function.
 5. **Phase 4** — GitHub Actions OIDC inline policies (ECR/Express role + Angular deploy role).
-6. **Phase 5** — Normalize OIDC trust to plain `repo:org/name` subjects (Angular remains main-only).
-7. **Later** — optional ALB custom-domain overlays; enable CI `terraform plan` via OIDC.
+6. **Phase 5** — OIDC trust subjects (plain + GitHub node-id; Angular main-only).
+7. **Phase 6** — CI `terraform plan` (plan-only OIDC role), ALB custom-domain overlays, S3 `use_lockfile` state locking.
 
 ## Prerequisites
 
@@ -44,7 +44,8 @@ Account `513594860898`, region `us-east-2`.
 - **Phase 2** applied — `talktoben-web`, `talktoben-api`, and `talktoben-api-python` Express services are in state with `lifecycle.ignore_changes` so GitHub Actions still owns image/env rollouts.
 - **Phase 3** applied — Route 53 A/AAAA aliases, Angular bucket/CloudFront/OAC/SPA function, and us-east-1 Angular ACM are in state.
 - **Phase 4** applied — `talktoben-gha-ecr` and Angular website deploy inline policies are in state.
-- **Phase 5** applied — OIDC trust allows plain `repo:bensbuilds/…` **and** GitHub node-id `repo:org@id/name@id:…` subjects (this org’s Actions tokens use node-id). Angular stays main-only. Smoke: `.github/workflows/oidc-assume-smoke.yml`.
+- **Phase 5** applied — OIDC trust allows plain `repo:bensbuilds/…` **and** GitHub node-id subjects. Angular stays main-only. Smoke: `.github/workflows/oidc-assume-smoke.yml`.
+- **Phase 6** applied — plan-only role `talktoben-github-actions-terraform-plan`; ALB listener cert + host rules (forward `action` ignored for Express canaries); state locking via S3 `use_lockfile` (DynamoDB table retained in bootstrap but unused).
 
 ## Bootstrap (already done for prod)
 
@@ -76,4 +77,4 @@ Image digests and per-deploy env stay owned by app workflows (`lifecycle.ignore_
 
 ## CI
 
-PRs run `terraform fmt -check` and `validate` on `bootstrap` and `live/prod` (no apply). An AWS `plan` job is prepared in the workflow but not enabled yet. Apply is manual or a later approved workflow.
+PRs run `terraform fmt -check`, `validate`, and AWS `terraform plan` on `live/prod` (OIDC role `talktoben-github-actions-terraform-plan`). Plan output is commented on the PR. Apply stays manual.
