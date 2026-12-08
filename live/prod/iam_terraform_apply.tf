@@ -1,10 +1,12 @@
-# OIDC role for approved CI `terraform apply` on talktoben-infra main only.
-# AdministratorAccess matches solo-portfolio scope (same blast radius as local aws login).
+# OIDC role for approved CI `terraform apply` on talktoben-infra.
+# Jobs that set `environment: production` mint sub claims of the form
+# repo:ORG/REPO:environment:production (not ref:refs/heads/main). Trust both
+# plain and node-id forms. AdministratorAccess matches solo-portfolio scope.
 
 locals {
-  github_infra_main_subs = [
-    "repo:${var.github_org}/talktoben-infra:ref:refs/heads/main",
-    "repo:${var.github_org}@${local.github_owner_id}/talktoben-infra@${local.github_ecr_deploy_repo_ids["talktoben-infra"]}:ref:refs/heads/main",
+  github_infra_apply_subs = [
+    "repo:${var.github_org}/talktoben-infra:environment:production",
+    "repo:${var.github_org}@${local.github_owner_id}/talktoben-infra@${local.github_ecr_deploy_repo_ids["talktoben-infra"]}:environment:production",
   ]
 }
 
@@ -23,7 +25,7 @@ resource "aws_iam_role" "github_actions_terraform_apply" {
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-            "token.actions.githubusercontent.com:sub" = local.github_infra_main_subs
+            "token.actions.githubusercontent.com:sub" = local.github_infra_apply_subs
           }
         }
       }
