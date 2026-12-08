@@ -44,7 +44,7 @@ Account `513594860898`, region `us-east-2`.
 - **Phase 2** applied — `talktoben-web`, `talktoben-api`, and `talktoben-api-python` Express services are in state with `lifecycle.ignore_changes` so GitHub Actions still owns image/env rollouts.
 - **Phase 3** applied — Route 53 A/AAAA aliases, Angular bucket/CloudFront/OAC/SPA function, and us-east-1 Angular ACM are in state.
 - **Phase 4** applied — `talktoben-gha-ecr` and Angular website deploy inline policies are in state.
-- **Phase 5** applied — OIDC trust uses plain `repo:bensbuilds/…` subjects (no node-id duplicates); Angular stays `ref:refs/heads/main`. Pre-change trusts saved under `docs/rollback-oidc-trust-*.json`. Smoke: `.github/workflows/oidc-assume-smoke.yml`.
+- **Phase 5** applied — OIDC trust allows plain `repo:bensbuilds/…` **and** GitHub node-id `repo:org@id/name@id:…` subjects (this org’s Actions tokens use node-id). Angular stays main-only. Smoke: `.github/workflows/oidc-assume-smoke.yml`.
 
 ## Bootstrap (already done for prod)
 
