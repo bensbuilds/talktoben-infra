@@ -1,11 +1,8 @@
 name: Terraform
 
 on:
+  # All PRs — required for Protect main status checks (docs-only PRs included).
   pull_request:
-    paths:
-      - "bootstrap/**"
-      - "live/**"
-      - ".github/workflows/terraform.yml"
   push:
     branches: [main]
     paths:
