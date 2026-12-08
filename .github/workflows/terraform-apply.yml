@@ -1,0 +1,51 @@
+name: Terraform apply
+
+# Manual, environment-gated apply for live/prod. Configure the GitHub
+# Environment "production" with required reviewers before relying on this.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type apply-prod to run terraform apply on live/prod'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-apply-live-prod
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.event.inputs.confirm == 'apply-prod'
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: live/prod
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials (OIDC apply role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::513594860898:role/talktoben-github-actions-terraform-apply
+          aws-region: us-east-2
+          role-session-name: talktoben-infra-terraform-apply
+
+      - name: terraform init
+        run: terraform init -input=false
+
+      - name: terraform plan
+        run: terraform plan -input=false -no-color -out=tfplan
+
+      - name: terraform apply
+        run: terraform apply -input=false -auto-approve tfplan

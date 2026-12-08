@@ -30,6 +30,7 @@ Account `513594860898`, region `us-east-2`.
 5. **Phase 4** — GitHub Actions OIDC inline policies (ECR/Express role + Angular deploy role).
 6. **Phase 5** — OIDC trust subjects (plain + GitHub node-id; Angular main-only).
 7. **Phase 6** — CI `terraform plan` (plan-only OIDC role), ALB custom-domain overlays, S3 `use_lockfile` state locking.
+8. **Phase 7** — Approved `terraform apply` on `main` (GitHub Environment `production`) + remove unused DynamoDB lock table.
 
 ## Prerequisites
 
@@ -45,7 +46,8 @@ Account `513594860898`, region `us-east-2`.
 - **Phase 3** applied — Route 53 A/AAAA aliases, Angular bucket/CloudFront/OAC/SPA function, and us-east-1 Angular ACM are in state.
 - **Phase 4** applied — `talktoben-gha-ecr` and Angular website deploy inline policies are in state.
 - **Phase 5** applied — OIDC trust allows plain `repo:bensbuilds/…` **and** GitHub node-id subjects. Angular stays main-only. Smoke: `.github/workflows/oidc-assume-smoke.yml`.
-- **Phase 6** applied — plan-only role `talktoben-github-actions-terraform-plan`; ALB listener cert + host rules (forward `action` ignored for Express canaries); state locking via S3 `use_lockfile` (DynamoDB table retained in bootstrap but unused).
+- **Phase 6** applied — plan-only role `talktoben-github-actions-terraform-plan`; ALB listener cert + host rules (forward `action` ignored for Express canaries); state locking via S3 `use_lockfile`.
+- **Phase 7** applied — apply role `talktoben-github-actions-terraform-apply` (main-only OIDC) + workflow `terraform-apply.yml` gated by Environment `production`; DynamoDB lock table deleted. Add required reviewers on the Environment in GitHub settings.
 
 ## Bootstrap (already done for prod)
 
@@ -77,4 +79,6 @@ Image digests and per-deploy env stay owned by app workflows (`lifecycle.ignore_
 
 ## CI
 
-PRs run `terraform fmt -check`, `validate`, and AWS `terraform plan` on `live/prod` (OIDC role `talktoben-github-actions-terraform-plan`). Plan output is commented on the PR. Apply stays manual.
+PRs run `terraform fmt -check`, `validate`, and AWS `terraform plan` on `live/prod` (OIDC role `talktoben-github-actions-terraform-plan`). Plan output is commented on the PR.
+
+Approved apply: workflow **Terraform apply** (`workflow_dispatch`, confirm `apply-prod`) uses Environment `production` and OIDC role `talktoben-github-actions-terraform-apply` (main-only). Add required reviewers on that Environment in GitHub settings before using it for real changes.
