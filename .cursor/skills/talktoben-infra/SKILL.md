@@ -22,7 +22,7 @@ description: >-
 
 | Path | Purpose |
 | --- | --- |
-| `bootstrap/` | Phase 0: S3 + DynamoDB remote state (apply once, local state) |
+| `bootstrap/` | Phase 0: S3 remote state bucket (apply once, local state) |
 | `live/prod/` | Phase 1+: production resources and imports |
 
 1. **Phase 0** — remote state (`bootstrap/`).
@@ -32,7 +32,7 @@ description: >-
 5. **Phase 4** — GitHub Actions OIDC inline policies (ECR/Express + Angular).
 6. **Phase 5** — OIDC trust subjects (plain + node-id; Angular main-only).
 7. **Phase 6** — CI plan role + `terraform plan` on PRs; ALB custom-domain overlays; S3 `use_lockfile`.
-8. **Phase 7** — Approved apply workflow (Environment `production`, main-only apply role); drop DynamoDB locks.
+8. **Phase 7** — Approved apply workflow (Environment `production`, `environment:production` OIDC apply role); drop DynamoDB locks.
 
 Account `513594860898`, region `us-east-2`.
 
@@ -68,7 +68,7 @@ Review the plan for unexpected destroys before any `apply`. Apply is manual (or 
 
 ## CI
 
-`.github/workflows/terraform.yml` runs `fmt -check`, `validate`, and AWS `plan` on PRs (Terraform 1.17.x, plan-only OIDC role). `.github/workflows/terraform-apply.yml` runs environment-gated apply on `workflow_dispatch` (main-only apply role). Do not auto-apply on every push to `main`.
+`.github/workflows/terraform.yml` runs `fmt -check`, `validate`, and AWS `plan` on PRs (Terraform 1.17.x, plan-only OIDC role). `.github/workflows/terraform-apply.yml` runs environment-gated apply on `workflow_dispatch` (`environment:production` apply role; confirm `apply-prod`). Do not auto-apply on every push to `main`.
 
 ## Which AWS skill to load
 
