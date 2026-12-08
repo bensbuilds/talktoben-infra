@@ -1,7 +1,7 @@
 name: Terraform apply
 
-# Manual, environment-gated apply for live/prod. Configure the GitHub
-# Environment "production" with required reviewers before relying on this.
+# Manual, environment-gated apply for live/prod.
+# GitHub Environment "production" is limited to branch main (no required reviewers).
 on:
   workflow_dispatch:
     inputs:
