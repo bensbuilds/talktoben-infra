@@ -1,0 +1,25 @@
+name: OIDC assume smoke
+
+# Manual check that talktoben-infra can assume the ECR/deploy role after trust updates.
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  assume-ecr-role:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::513594860898:role/talktoben-github-actions-ecr
+          aws-region: us-east-2
+          role-session-name: talktoben-infra-oidc-smoke
+
+      - name: Prove assume worked
+        run: |
+          aws sts get-caller-identity
+          aws ecr describe-repositories --repository-names talktoben-web --query 'repositories[0].repositoryName' --output text

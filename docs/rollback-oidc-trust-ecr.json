@@ -1,0 +1,29 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "Federated": "arn:aws:iam::513594860898:oidc-provider/token.actions.githubusercontent.com"
+            },
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+                "StringEquals": {
+                    "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+                },
+                "StringLike": {
+                    "token.actions.githubusercontent.com:sub": [
+                        "repo:bensbuilds/talktoben.ai:*",
+                        "repo:bensbuilds@340799675/talktoben.ai@1475042147:*",
+                        "repo:bensbuilds/talktoben-api-go:*",
+                        "repo:bensbuilds@340799675/talktoben-api-go@1475042239:*",
+                        "repo:bensbuilds/talktoben-api-python:*",
+                        "repo:bensbuilds@340799675/talktoben-api-python@1475058693:*",
+                        "repo:bensbuilds/talktoben-knowledge:*",
+                        "repo:bensbuilds@340799675/talktoben-knowledge@1474995948:*"
+                    ]
+                }
+            }
+        }
+    ]
+}

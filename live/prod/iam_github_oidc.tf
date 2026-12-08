@@ -1,19 +1,19 @@
 # GitHub Actions OIDC roles used by app deploy workflows.
-# Trust policies use GitHub's node-id subject forms in places; keep
-# ignore_changes on assume_role_policy so Terraform does not rewrite them.
-# Inline policies are managed here and must stay aligned with live deploys.
+# Trust subjects use plain repo:org/name forms (no GitHub node-id duplicates).
+# Angular stays main-only; ECR/Express repos use repo:org/name:*.
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
 locals {
-  github_repo_subs = [
-    for repo in var.github_deploy_repos :
+  github_ecr_repo_subs = [
+    for repo in var.github_ecr_deploy_repos :
     "repo:${var.github_org}/${repo}:*"
   ]
 
   github_actions_angular_role_name = "GitHubActions-TalkToBenAngular-Deploy"
+  github_angular_main_sub          = "repo:${var.github_org}/${var.github_angular_deploy_repo}:ref:refs/heads/main"
 }
 
 resource "aws_iam_role" "github_actions_ecr" {
@@ -33,7 +33,7 @@ resource "aws_iam_role" "github_actions_ecr" {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           }
           StringLike = {
-            "token.actions.githubusercontent.com:sub" = local.github_repo_subs
+            "token.actions.githubusercontent.com:sub" = local.github_ecr_repo_subs
           }
         }
       }
@@ -42,7 +42,6 @@ resource "aws_iam_role" "github_actions_ecr" {
 
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = [assume_role_policy]
   }
 }
 
@@ -120,7 +119,6 @@ resource "aws_iam_role_policy" "github_actions_ecr" {
 resource "aws_iam_role" "github_actions_angular" {
   name = local.github_actions_angular_role_name
 
-  # Placeholder trust; live policy is main-only with a node-id subject.
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -133,7 +131,7 @@ resource "aws_iam_role" "github_actions_angular" {
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-            "token.actions.githubusercontent.com:sub" = "repo:${var.github_org}/talktoben-ui-angular:ref:refs/heads/main"
+            "token.actions.githubusercontent.com:sub" = local.github_angular_main_sub
           }
         }
       }
@@ -142,7 +140,6 @@ resource "aws_iam_role" "github_actions_angular" {
 
   lifecycle {
     prevent_destroy = true
-    ignore_changes  = [assume_role_policy]
   }
 }
 
