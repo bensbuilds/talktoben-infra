@@ -3,7 +3,7 @@
 # This GitHub org's Actions tokens present node-id `sub` claims
 # (`repo:org@ownerId/name@repoId:...`) in addition to — or instead of — the
 # human-readable `repo:org/name:...` form. Trust both so assumes keep working.
-# Angular stays main-only.
+# Angular and the API reference stay main-only.
 
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
@@ -22,6 +22,7 @@ locals {
   }
 
   github_angular_repo_id = "1484894665"
+  github_docs_repo_id    = "1475103227"
 
   github_ecr_repo_subs = concat(
     [
@@ -39,6 +40,13 @@ locals {
   github_angular_main_subs = [
     "repo:${var.github_org}/${var.github_angular_deploy_repo}:ref:refs/heads/main",
     "repo:${var.github_org}@${local.github_owner_id}/${var.github_angular_deploy_repo}@${local.github_angular_repo_id}:ref:refs/heads/main",
+  ]
+
+  github_actions_docs_role_name = "GitHubActions-TalkToBenDocs-Deploy"
+
+  github_docs_main_subs = [
+    "repo:${var.github_org}/${var.github_docs_deploy_repo}:ref:refs/heads/main",
+    "repo:${var.github_org}@${local.github_owner_id}/${var.github_docs_deploy_repo}@${local.github_docs_repo_id}:ref:refs/heads/main",
   ]
 }
 
@@ -202,6 +210,71 @@ resource "aws_iam_role_policy" "github_actions_angular" {
           "cloudfront:GetInvalidation",
         ]
         Resource = aws_cloudfront_distribution.angular.arn
+      },
+    ]
+  })
+}
+
+resource "aws_iam_role" "github_actions_docs" {
+  name = local.github_actions_docs_role_name
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Federated = data.aws_iam_openid_connect_provider.github.arn
+        }
+        Action = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = {
+            "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+            "token.actions.githubusercontent.com:sub" = local.github_docs_main_subs
+          }
+        }
+      }
+    ]
+  })
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "aws_iam_role_policy" "github_actions_docs" {
+  name = "TalkToBenDocs-Website-Deploy"
+  role = aws_iam_role.github_actions_docs.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "ListWebsiteBucket"
+        Effect = "Allow"
+        Action = [
+          "s3:ListBucket",
+          "s3:GetBucketLocation",
+        ]
+        Resource = aws_s3_bucket.docs.arn
+      },
+      {
+        Sid    = "DeployWebsiteFiles"
+        Effect = "Allow"
+        Action = [
+          "s3:PutObject",
+          "s3:GetObject",
+        ]
+        Resource = "${aws_s3_bucket.docs.arn}/*"
+      },
+      {
+        Sid    = "RefreshWebsiteCache"
+        Effect = "Allow"
+        Action = [
+          "cloudfront:CreateInvalidation",
+          "cloudfront:GetInvalidation",
+        ]
+        Resource = aws_cloudfront_distribution.docs.arn
       },
     ]
   })

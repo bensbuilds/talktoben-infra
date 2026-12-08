@@ -83,6 +83,38 @@ resource "aws_route53_record" "angular_a" {
   }
 }
 
+resource "aws_route53_record" "docs_a" {
+  zone_id = aws_route53_zone.talktoben.zone_id
+  name    = local.docs_hostname
+  type    = "A"
+
+  alias {
+    name                   = aws_cloudfront_distribution.docs.domain_name
+    zone_id                = local.cloudfront_zone_id
+    evaluate_target_health = false
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "aws_route53_record" "docs_aaaa" {
+  zone_id = aws_route53_zone.talktoben.zone_id
+  name    = local.docs_hostname
+  type    = "AAAA"
+
+  alias {
+    name                   = aws_cloudfront_distribution.docs.domain_name
+    zone_id                = local.cloudfront_zone_id
+    evaluate_target_health = false
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "aws_route53_record" "angular_aaaa" {
   zone_id = aws_route53_zone.talktoben.zone_id
   name    = "angular.talktoben.ai"

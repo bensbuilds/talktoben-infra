@@ -45,6 +45,21 @@ output "angular_cloudfront_distribution_id" {
   value       = aws_cloudfront_distribution.angular.id
 }
 
+output "github_actions_docs_role_arn" {
+  description = "OIDC role ARN assumed by talktoben-openapi to publish docs.talktoben.ai."
+  value       = aws_iam_role.github_actions_docs.arn
+}
+
+output "docs_bucket" {
+  description = "S3 bucket for the API reference site."
+  value       = aws_s3_bucket.docs.bucket
+}
+
+output "docs_cloudfront_distribution_id" {
+  description = "CloudFront distribution ID for docs.talktoben.ai."
+  value       = aws_cloudfront_distribution.docs.id
+}
+
 output "acm_certificate_arn" {
   description = "ACM certificate ARN for Express custom domains."
   value       = aws_acm_certificate.talktoben.arn

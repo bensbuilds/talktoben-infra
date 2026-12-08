@@ -33,3 +33,9 @@ variable "github_angular_deploy_repo" {
   description = "Repo allowed to assume the Angular website deploy role (main only)."
   default     = "talktoben-ui-angular"
 }
+
+variable "github_docs_deploy_repo" {
+  type        = string
+  description = "Repo allowed to assume the API reference deploy role (main only)."
+  default     = "talktoben-openapi"
+}

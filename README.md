@@ -2,12 +2,13 @@
 
 Terraform for TalkToBen AWS infrastructure.
 
-App image rollouts stay in each service repo’s GitHub Actions workflow (`update-express-gateway-service` / S3 sync). This repo owns **long-lived** resources: state backend, ECR, deploy IAM, DNS/TLS, Secrets Manager metadata, ECS Express service identity, and Angular static hosting (S3/CloudFront).
+App image rollouts stay in each service repo’s GitHub Actions workflow (`update-express-gateway-service` / S3 sync). This repo owns **long-lived** resources: state backend, ECR, deploy IAM, DNS/TLS, Secrets Manager metadata, ECS Express service identity, and static hosting for the Angular site and the API reference (S3/CloudFront).
 
 | Piece | Public URL / note |
 | --- | --- |
 | Next.js UI | [`talktoben.ai`](https://github.com/bensbuilds/talktoben.ai) → ECS Express |
 | Angular UI | [`talktoben-ui-angular`](https://github.com/bensbuilds/talktoben-ui-angular) → S3/CloudFront |
+| API reference | [`talktoben-openapi`](https://github.com/bensbuilds/talktoben-openapi) `site/` → `https://docs.talktoben.ai` |
 | Go API | [`talktoben-api-go`](https://github.com/bensbuilds/talktoben-api-go) |
 | Python API | [`talktoben-api-python`](https://github.com/bensbuilds/talktoben-api-python) |
 | Knowledge | private `talktoben-knowledge` → S3 |
@@ -48,6 +49,7 @@ Account `513594860898`, region `us-east-2`.
 - **Phase 5** applied — OIDC trust allows plain `repo:bensbuilds/…` **and** GitHub node-id subjects. Angular stays main-only. Smoke: `.github/workflows/oidc-assume-smoke.yml`.
 - **Phase 6** applied — plan-only role `talktoben-github-actions-terraform-plan`; ALB listener cert + host rules (forward `action` ignored for Express canaries); state locking via S3 `use_lockfile`.
 - **Phase 7** applied — apply role `talktoben-github-actions-terraform-apply` (OIDC `environment:production` subjects) + workflow `terraform-apply.yml` gated by Environment `production` and confirm `apply-prod`. Legacy DynamoDB lock table removed.
+- **API reference** (`docs.talktoben.ai`) is defined beside the Angular site: private bucket, CloudFront, us-east-1 ACM with DNS validation, A/AAAA aliases, and a main-only deploy role for `talktoben-openapi`. Those resources are not in AWS until the approved apply workflow runs. After apply, set `AWS_ROLE_ARN`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, and `AWS_REGION` on that repo from the new outputs.
 
 ## Bootstrap (already done for prod)
 
@@ -73,8 +75,8 @@ Image digests and per-deploy env stay owned by app workflows (`lifecycle.ignore_
 
 | Owner | Responsibilities |
 | --- | --- |
-| **This repo** | ECR repos, OIDC roles, DNS/ACM, secret ARNs, knowledge + Angular bucket shape, Express *service* identity, CloudFront distribution identity, ALB custom-domain overlays |
-| **App deploy workflows** | Build/push image, `update-express-gateway-service` / Angular S3 sync + invalidation, `CONTENT_REVISION` |
+| **This repo** | ECR repos, OIDC roles, DNS/ACM, secret ARNs, knowledge + Angular + API reference bucket shape, Express *service* identity, CloudFront distribution identity, ALB custom-domain overlays |
+| **App deploy workflows** | Build/push image, `update-express-gateway-service` / Angular and docs S3 sync + invalidation, `CONTENT_REVISION` |
 | **ECS Express** | Shared ALB, target groups, Express-managed security groups and scaling |
 
 ## CI
