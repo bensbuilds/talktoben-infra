@@ -81,4 +81,4 @@ Image digests and per-deploy env stay owned by app workflows (`lifecycle.ignore_
 
 PRs run `terraform fmt -check`, `validate`, and AWS `terraform plan` on `live/prod` (OIDC role `talktoben-github-actions-terraform-plan`). Plan output is commented on the PR.
 
-Approved apply: workflow **Terraform apply** (`workflow_dispatch`, confirm `apply-prod`) uses Environment `production` and OIDC role `talktoben-github-actions-terraform-apply` (main-only). Add required reviewers on that Environment in GitHub settings before using it for real changes.
+Approved apply: workflow **Terraform apply** (`workflow_dispatch`, confirm `apply-prod`) uses Environment `production` and OIDC role `talktoben-github-actions-terraform-apply` (trusts `environment:production` subjects). For a solo maintainer, the `apply-prod` confirm is enough of a gate; required Environment reviewers are optional.
