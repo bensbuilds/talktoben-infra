@@ -12,19 +12,24 @@ variable "aws_account_id" {
 
 variable "github_org" {
   type        = string
-  description = "GitHub org/user allowed to assume the deploy role via OIDC."
+  description = "GitHub org/user allowed to assume deploy roles via OIDC."
   default     = "bensbuilds"
 }
 
-variable "github_deploy_repos" {
+variable "github_ecr_deploy_repos" {
   type        = list(string)
-  description = "Repository names (without org) that may assume the ECR/deploy OIDC role."
+  description = "Repos that may assume talktoben-github-actions-ecr (ECR / Express / knowledge)."
   default = [
     "talktoben.ai",
-    "talktoben-ui-angular",
     "talktoben-api-go",
     "talktoben-api-python",
     "talktoben-knowledge",
     "talktoben-infra",
   ]
+}
+
+variable "github_angular_deploy_repo" {
+  type        = string
+  description = "Repo allowed to assume the Angular website deploy role (main only)."
+  default     = "talktoben-ui-angular"
 }
