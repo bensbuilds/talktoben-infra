@@ -15,6 +15,11 @@ output "github_actions_angular_role_arn" {
   value       = aws_iam_role.github_actions_angular.arn
 }
 
+output "github_actions_terraform_plan_role_arn" {
+  description = "OIDC role ARN used by talktoben-infra CI terraform plan."
+  value       = aws_iam_role.github_actions_terraform_plan.arn
+}
+
 output "knowledge_bucket" {
   description = "Private knowledge content bucket name."
   value       = aws_s3_bucket.knowledge.bucket

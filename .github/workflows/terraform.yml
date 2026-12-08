@@ -16,8 +16,8 @@ on:
 
 permissions:
   contents: read
-  # Plan against AWS later via OIDC; fmt/validate do not need it yet.
   id-token: write
+  pull-requests: write
 
 concurrency:
   group: terraform-${{ github.workflow }}-${{ github.ref }}
@@ -49,22 +49,74 @@ jobs:
       - name: terraform validate
         run: terraform validate
 
-  # Enable once bootstrap exists and a plan-only OIDC role is attached.
-  # plan:
-  #   needs: fmt-validate
-  #   if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-  #   runs-on: ubuntu-latest
-  #   defaults:
-  #     run:
-  #       working-directory: live/prod
-  #   steps:
-  #     - uses: actions/checkout@v6
-  #     - uses: hashicorp/setup-terraform@v3
-  #       with:
-  #         terraform_version: "1.17.2"
-  #     - uses: aws-actions/configure-aws-credentials@v6
-  #       with:
-  #         role-to-assume: arn:aws:iam::513594860898:role/talktoben-github-actions-ecr
-  #         aws-region: us-east-2
-  #     - run: terraform init
-  #     - run: terraform plan -input=false -no-color
+  plan:
+    needs: fmt-validate
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: live/prod
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials (OIDC plan role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::513594860898:role/talktoben-github-actions-terraform-plan
+          aws-region: us-east-2
+          role-session-name: talktoben-infra-terraform-plan
+
+      - name: terraform init
+        run: terraform init -input=false
+
+      - name: terraform plan
+        run: terraform plan -input=false -no-color -out=tfplan | tee plan.txt
+
+      - name: Upload plan artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-live-prod
+          path: |
+            live/prod/tfplan
+            live/prod/plan.txt
+          if-no-files-found: ignore
+
+      - name: Comment plan on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = 'live/prod/plan.txt';
+            let body = '### Terraform plan (`live/prod`)\n\n```\n(plan output missing)\n```\n';
+            if (fs.existsSync(path)) {
+              const text = fs.readFileSync(path, 'utf8').trim().split('\n').slice(-200).join('\n');
+              body = `### Terraform plan (\`live/prod\`)\n\n\`\`\`\n${text}\n\`\`\`\n`;
+            }
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const marker = '### Terraform plan (`live/prod`)';
+            const existing = comments.find(c => c.user.type === 'Bot' && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body,
+              });
+            }
