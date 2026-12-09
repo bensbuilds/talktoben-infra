@@ -28,12 +28,12 @@ description: >-
 1. **Phase 0** — remote state (`bootstrap/`).
 2. **Phase 1** — ECR, GitHub Actions OIDC role, ACM, Route 53 zone, OpenAI secret resource, knowledge bucket.
 3. **Phase 2** — ECS Express services with `lifecycle.ignore_changes` on `primary_container` so Actions keep rolling images.
-4. **Phase 3** — Route 53 aliases; Angular S3 + CloudFront + OAC + SPA function + us-east-1 ACM. `docs.talktoben.ai` uses that same static shape (no SPA function) and stays unapplied until the approved apply workflow runs.
+4. **Phase 3** — Route 53 aliases; Angular S3 + CloudFront + OAC + SPA function + us-east-1 ACM. `docs.talktoben.ai` uses that same static shape (no SPA function). Its CloudFront distribution is still unapplied: AWS refused the create until the account is verified for new CloudFront resources. The docs aliases, bucket policy, and deploy role policy wait on that distribution.
 5. **Phase 4** — GitHub Actions OIDC inline policies (ECR/Express + Angular).
 6. **Phase 5** — OIDC trust subjects (plain + node-id; Angular and the API reference stay main-only).
 7. **Phase 6** — CI plan role + `terraform plan` on PRs; ALB custom-domain overlays; S3 `use_lockfile`.
 8. **Phase 7** — Approved apply workflow (Environment `production`, `environment:production` OIDC apply role); drop DynamoDB locks.
-9. **Rate limits** — DynamoDB table `talktoben-rate-limit`, task-role `dynamodb:UpdateItem`, and a regional WAF web ACL on the Express ALB. Apply before API deploys set `RATE_LIMIT_TABLE`. The OpenAI project hard cap stays in the OpenAI dashboard.
+9. **Rate limits** — applied: DynamoDB table `talktoben-rate-limit`, task-role `dynamodb:UpdateItem`, and a regional WAF web ACL on the Express ALB. API deploys set `RATE_LIMIT_TABLE`. The OpenAI project hard cap stays in the OpenAI dashboard. The same apply did not create `docs.talktoben.ai` CloudFront; AWS requires account verification before new CloudFront distributions.
 
 Account `513594860898`, region `us-east-2`.
 
