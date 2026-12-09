@@ -33,6 +33,7 @@ description: >-
 6. **Phase 5** — OIDC trust subjects (plain + node-id; Angular and the API reference stay main-only).
 7. **Phase 6** — CI plan role + `terraform plan` on PRs; ALB custom-domain overlays; S3 `use_lockfile`.
 8. **Phase 7** — Approved apply workflow (Environment `production`, `environment:production` OIDC apply role); drop DynamoDB locks.
+9. **Rate limits** — DynamoDB table `talktoben-rate-limit`, task-role `dynamodb:UpdateItem`, and a regional WAF web ACL on the Express ALB. Apply before API deploys set `RATE_LIMIT_TABLE`. The OpenAI project hard cap stays in the OpenAI dashboard.
 
 Account `513594860898`, region `us-east-2`.
 

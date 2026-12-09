@@ -70,6 +70,16 @@ output "openai_secret_arn" {
   value       = aws_secretsmanager_secret.openai.arn
 }
 
+output "rate_limit_table" {
+  description = "DynamoDB table shared by both APIs for per-address rate limits."
+  value       = aws_dynamodb_table.rate_limit.name
+}
+
+output "api_waf_web_acl_arn" {
+  description = "Regional WAF web ACL associated with the Express ALB."
+  value       = aws_wafv2_web_acl.api.arn
+}
+
 output "express_service_arns" {
   description = "ECS Express service ARNs managed in this root."
   value = {
