@@ -5,6 +5,7 @@
 
 locals {
   express_https_listener_arn = "arn:aws:elasticloadbalancing:us-east-2:513594860898:listener/app/ecs-express-gateway-alb-d48a26e6/bef4428b64d89dd5/d569dc1775febec5"
+  express_alb_arn            = "arn:aws:elasticloadbalancing:us-east-2:513594860898:loadbalancer/app/ecs-express-gateway-alb-d48a26e6/bef4428b64d89dd5"
 
   express_web_host        = "ta-db184434d1bd4364a8a4bb7221b64281.ecs.us-east-2.on.aws"
   express_api_host        = "ta-6963d15ec9a74f99817cc152ca13b4b9.ecs.us-east-2.on.aws"

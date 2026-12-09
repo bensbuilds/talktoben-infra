@@ -49,6 +49,7 @@ Account `513594860898`, region `us-east-2`.
 - **Phase 5** applied — OIDC trust allows plain `repo:bensbuilds/…` **and** GitHub node-id subjects. Angular stays main-only. Smoke: `.github/workflows/oidc-assume-smoke.yml`.
 - **Phase 6** applied — plan-only role `talktoben-github-actions-terraform-plan`; ALB listener cert + host rules (forward `action` ignored for Express canaries); state locking via S3 `use_lockfile`.
 - **Phase 7** applied — apply role `talktoben-github-actions-terraform-apply` (OIDC `environment:production` subjects) + workflow `terraform-apply.yml` gated by Environment `production` and confirm `apply-prod`. Legacy DynamoDB lock table removed.
+- **Rate limits** (not applied until the approved apply workflow runs) — DynamoDB table `talktoben-rate-limit`, `dynamodb:UpdateItem` on `talktoben-api-task-role`, and regional WAF web ACL `talktoben-api` on the Express ALB. Apply this before the API workflows set `RATE_LIMIT_TABLE`. Set a monthly hard limit on the OpenAI project in the OpenAI dashboard. Terraform does not manage that cap.
 - **API reference** (`docs.talktoben.ai`) is defined beside the Angular site: private bucket, CloudFront, us-east-1 ACM with DNS validation, A/AAAA aliases, and a main-only deploy role for `talktoben-openapi`. Those resources are not in AWS until the approved apply workflow runs. After apply, set `AWS_ROLE_ARN`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, and `AWS_REGION` on that repo from the new outputs.
 
 ## Bootstrap (already done for prod)
