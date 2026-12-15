@@ -64,7 +64,6 @@ resource "aws_lb_listener_rule" "web" {
       values = [
         local.express_web_host,
         "talktoben.ai",
-        "python.talktoben.ai",
       ]
     }
   }
