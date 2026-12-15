@@ -41,9 +41,7 @@ resource "aws_route53_record" "alb_a" {
   }
 
   lifecycle {
-    # Off so this apply can delete the retired site alias.
-    # Turn prevent_destroy back on after that apply.
-    prevent_destroy = false
+    prevent_destroy = true
   }
 }
 
@@ -61,9 +59,7 @@ resource "aws_route53_record" "alb_aaaa" {
   }
 
   lifecycle {
-    # Off so this apply can delete the retired site alias.
-    # Turn prevent_destroy back on after that apply.
-    prevent_destroy = false
+    prevent_destroy = true
   }
 }
 
