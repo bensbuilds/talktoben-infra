@@ -20,10 +20,6 @@ locals {
       name                   = "api.talktoben.ai"
       evaluate_target_health = true
     }
-    python = {
-      name                   = "python.talktoben.ai"
-      evaluate_target_health = false
-    }
     api_python = {
       name                   = "api.python.talktoben.ai"
       evaluate_target_health = false
@@ -45,7 +41,9 @@ resource "aws_route53_record" "alb_a" {
   }
 
   lifecycle {
-    prevent_destroy = true
+    # Off so this apply can delete the retired site alias.
+    # Turn prevent_destroy back on after that apply.
+    prevent_destroy = false
   }
 }
 
@@ -63,7 +61,9 @@ resource "aws_route53_record" "alb_aaaa" {
   }
 
   lifecycle {
-    prevent_destroy = true
+    # Off so this apply can delete the retired site alias.
+    # Turn prevent_destroy back on after that apply.
+    prevent_destroy = false
   }
 }
 
