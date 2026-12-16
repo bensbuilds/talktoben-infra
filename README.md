@@ -44,7 +44,7 @@ Account `513594860898`, region `us-east-2`.
 - **Phase 0** applied — state in `talktoben-terraform-state-513594860898-us-east-2` / `prod/terraform.tfstate`, locked with S3 `use_lockfile`.
 - **Phase 1** applied — ECR, ACM, Route 53 zone, knowledge bucket, OpenAI secret metadata, and the GitHub OIDC deploy role are in state.
 - **Phase 2** applied — `talktoben-web`, `talktoben-api`, and `talktoben-api-python` Express services are in state with `lifecycle.ignore_changes` so GitHub Actions still owns image/env rollouts.
-- **Phase 3** applied — Route 53 A/AAAA aliases, Angular bucket/CloudFront/OAC/SPA function, and us-east-1 Angular ACM are in state.
+- **Phase 3** applied — Route 53 A aliases for the Express hosts, A/AAAA aliases for Angular and the API reference, Angular bucket/CloudFront/OAC/SPA function, and us-east-1 Angular ACM are in state. The Express load balancer is IPv4-only, so those hosts do not publish AAAA aliases.
 - **Phase 4** applied — `talktoben-gha-ecr` and Angular website deploy inline policies are in state.
 - **Phase 5** applied — OIDC trust allows plain `repo:bensbuilds/…` **and** GitHub node-id subjects. Angular stays main-only. Smoke: `.github/workflows/oidc-assume-smoke.yml`.
 - **Phase 6** applied — plan-only role `talktoben-github-actions-terraform-plan`; ALB listener cert + host rules (forward `action` ignored for Express canaries); state locking via S3 `use_lockfile`.

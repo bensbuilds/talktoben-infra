@@ -34,6 +34,7 @@ description: >-
 7. **Phase 6** — CI plan role + `terraform plan` on PRs; ALB custom-domain overlays; S3 `use_lockfile`.
 8. **Phase 7** — Approved apply workflow (Environment `production`, `environment:production` OIDC apply role); drop DynamoDB locks.
 9. **Rate limits** — applied: DynamoDB table `talktoben-rate-limit`, task-role `dynamodb:UpdateItem`, and a regional WAF web ACL on the Express ALB. API deploys set `RATE_LIMIT_TABLE`. The OpenAI project hard cap stays in the OpenAI dashboard.
+10. **DNS hardening** — CAA allows Amazon CAs. DNSSEC signing uses a us-east-1 ECC P-256 key. Publishing the DS record at the registrar is a separate step. Express AAAA aliases stay off while the shared ALB is `ipv4`.
 
 Account `513594860898`, region `us-east-2`.
 
