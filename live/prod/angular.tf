@@ -104,13 +104,46 @@ resource "aws_cloudfront_distribution" "angular" {
     origin_access_control_id = aws_cloudfront_origin_access_control.angular.id
   }
 
+  ordered_cache_behavior {
+    path_pattern               = "/embed"
+    target_origin_id           = local.angular_bucket_name
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = true
+    cache_policy_id            = local.cloudfront_caching_optimized_policy_id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.angular_embed.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.angular_spa_routing.arn
+    }
+  }
+
+  ordered_cache_behavior {
+    path_pattern               = "/embed/*"
+    target_origin_id           = local.angular_bucket_name
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = true
+    cache_policy_id            = local.cloudfront_caching_optimized_policy_id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.angular_embed.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.angular_spa_routing.arn
+    }
+  }
+
   default_cache_behavior {
-    target_origin_id       = local.angular_bucket_name
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    compress               = true
-    cache_policy_id        = local.cloudfront_caching_optimized_policy_id
+    target_origin_id           = local.angular_bucket_name
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = true
+    cache_policy_id            = local.cloudfront_caching_optimized_policy_id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.angular.id
 
     function_association {
       event_type   = "viewer-request"

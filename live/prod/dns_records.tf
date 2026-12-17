@@ -45,22 +45,22 @@ resource "aws_route53_record" "alb_a" {
   }
 }
 
-resource "aws_route53_record" "alb_aaaa" {
-  for_each = local.alb_alias_records
+# Express ALB is ipv4-only. AAAA aliases pointed at dualstack.<alb> but
+# returned no addresses. Angular and docs stay dual-stack because CloudFront is.
 
+resource "aws_route53_record" "caa" {
   zone_id = aws_route53_zone.talktoben.zone_id
-  name    = each.value.name
-  type    = "AAAA"
+  name    = "talktoben.ai"
+  type    = "CAA"
+  ttl     = 300
 
-  alias {
-    name                   = local.express_alb_dns_name
-    zone_id                = local.express_alb_zone_id
-    evaluate_target_health = each.value.evaluate_target_health
-  }
-
-  lifecycle {
-    prevent_destroy = true
-  }
+  records = [
+    "0 issue \"amazon.com\"",
+    "0 issue \"amazontrust.com\"",
+    "0 issue \"awstrust.com\"",
+    "0 issue \"amazonaws.com\"",
+    "0 issuewild \"amazon.com\"",
+  ]
 }
 
 resource "aws_route53_record" "angular_a" {

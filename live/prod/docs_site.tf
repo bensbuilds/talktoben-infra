@@ -122,12 +122,13 @@ resource "aws_cloudfront_distribution" "docs" {
   }
 
   default_cache_behavior {
-    target_origin_id       = local.docs_bucket_name
-    viewer_protocol_policy = "redirect-to-https"
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    compress               = true
-    cache_policy_id        = local.cloudfront_caching_optimized_policy_id
+    target_origin_id           = local.docs_bucket_name
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = true
+    cache_policy_id            = local.cloudfront_caching_optimized_policy_id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.docs.id
   }
 
   restrictions {
