@@ -7,7 +7,7 @@ App image rollouts stay in each service repo’s GitHub Actions workflow (`updat
 | Piece | Public URL / note |
 | --- | --- |
 | Next.js UI | [`talktoben.ai`](https://github.com/bensbuilds/talktoben.ai) → ECS Express |
-| Angular UI | [`talktoben-ui-angular`](https://github.com/bensbuilds/talktoben-ui-angular) → S3/CloudFront |
+| Angular UI | [`talktoben-ui-angular`](https://github.com/bensbuilds/talktoben-ui-angular) → S3/CloudFront. The SPA function rewrites `/embed` to `/embed.html` so crawlers see `noindex`; `/embed` stays frameable. |
 | API reference | [`talktoben-openapi`](https://github.com/bensbuilds/talktoben-openapi) `site/` → `https://docs.talktoben.ai` |
 | Go API | [`talktoben-api-go`](https://github.com/bensbuilds/talktoben-api-go) |
 | Python API | [`talktoben-api-python`](https://github.com/bensbuilds/talktoben-api-python) |
