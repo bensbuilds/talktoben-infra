@@ -84,7 +84,7 @@ resource "aws_cloudfront_origin_access_control" "angular" {
 resource "aws_cloudfront_function" "angular_spa_routing" {
   name    = "talktoben-angular-spa-routing"
   runtime = "cloudfront-js-2.0"
-  comment = "Rewrite extensionless paths to index.html"
+  comment = "Rewrite /embed to embed.html and other extensionless paths to index.html"
   publish = true
   code    = file("${path.module}/files/talktoben-angular-spa-routing.js")
 }
@@ -106,6 +106,22 @@ resource "aws_cloudfront_distribution" "angular" {
 
   ordered_cache_behavior {
     path_pattern               = "/embed"
+    target_origin_id           = local.angular_bucket_name
+    viewer_protocol_policy     = "redirect-to-https"
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    compress                   = true
+    cache_policy_id            = local.cloudfront_caching_optimized_policy_id
+    response_headers_policy_id = aws_cloudfront_response_headers_policy.angular_embed.id
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.angular_spa_routing.arn
+    }
+  }
+
+  ordered_cache_behavior {
+    path_pattern               = "/embed.html"
     target_origin_id           = local.angular_bucket_name
     viewer_protocol_policy     = "redirect-to-https"
     allowed_methods            = ["GET", "HEAD"]
